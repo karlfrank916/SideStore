@@ -27,7 +27,13 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 1    # shallow clone just for PR
-
+      
+      - name: Patch SideSign
+        run: |
+          F=Dependencies/SideSign/Sources/DeveloperPortal/Authentication.swift
+          perl -0pi -e 's/^([ \t]*)("Connection": "close"\n)/$1"X-Apple-Client-App-Name": "Xcode",\n$1"X-Apple-I-Client-Bundle-Id": "com.apple.dt.Xcode",\n$1$2/m' "$F"
+          grep -q X-Apple-Client-App-Name "$F"
+          
       - run: brew install ldid xcbeautify
 
       - name: Setup Env
